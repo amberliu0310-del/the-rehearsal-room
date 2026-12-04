@@ -164,6 +164,21 @@ header{background:#34483D}.paper button.primary{background:#34483D;border-color:
 .v4.ending h2{border-top:1px solid #b49a6b;padding-top:1.15rem;margin-top:2rem;color:#34483D}
 .rehearsal-record{margin-top:1.5rem;border-top:1px solid #b49a6b;padding-top:1rem}.rehearsal-record summary{cursor:pointer}
 @media print{.rehearsal-record,.progress-status{display:none!important}.v4.ending .paper{border:0}.v4.ending h2{break-after:avoid}}
+
+/* The envelope opens as the invitation page arrives. */
+.invitation-envelope{position:relative;width:min(75%,220px);aspect-ratio:1.6;margin:2.4rem auto 1.5rem;perspective:650px;isolation:isolate}
+.invitation-envelope span{position:absolute;display:block}
+.envelope-back{inset:0;background:#b49a6b;border-radius:4px;box-shadow:0 7px 17px #302a2240}
+.envelope-letter{left:10%;right:10%;bottom:12%;height:79%;background:#fff8e8;border:1px solid #b49a6b;transform:translateY(-35%);animation:letter-rise .72s .15s ease-out both}
+.envelope-pocket{inset:0;background:linear-gradient(150deg,#d2b98d,#f0dfb8 60%,#ccb284);clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%)}
+.envelope-flap{inset:0 0 40%;background:#ddc79d;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:rotateX(165deg);animation:flap-open .55s ease-in-out both}
+.envelope-seal{left:44%;top:48%;width:12%;aspect-ratio:1;border-radius:48%;background:#934b3d;opacity:0;animation:seal-release .22s ease-out both}
+.invitation-letter{animation:letter-reveal .5s .36s ease-out both}
+@keyframes seal-release{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.72)}}
+@keyframes flap-open{from{transform:rotateX(0);z-index:2}49%{z-index:2}50%{z-index:-1}to{transform:rotateX(165deg);z-index:-1}}
+@keyframes letter-rise{from{transform:translateY(0)}to{transform:translateY(-35%)}}
+@keyframes letter-reveal{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.envelope-flap{z-index:-1}
 </style>
 </head>
 <body>
@@ -1027,13 +1042,21 @@ function render(focus){
    case 'landing':
     title('The Rehearsal Room','A Play Written Around You');p(play.fixed.hook);next('Accept the Invitation','invitation');break;
    case 'invitation':
-    title('Private Invitation');prop('door');p(play.invitation.filter(x=>x!=='Private Invitation'));next('Enter the theater','meeting');break;
+    title('Private Invitation');
+    const envelope=E('div',null,'invitation-envelope');
+    envelope.setAttribute('aria-hidden','true');
+    for(const part of ['back','letter','pocket','flap','seal'])envelope.append(E('span',null,'envelope-'+part));
+    panel.append(envelope);
+    const invitation=E('div',null,'invitation-letter');
+    paragraphs(invitation,play.invitation.filter(x=>x!=='Private Invitation'));
+    panel.append(invitation);
+    next('Enter the theater','meeting');break;
    case 'meeting':
     title('Meeting the Director');p(play.meeting);next('Begin Casting Session','casting',{page:0});break;
    case 'casting':{
     const q=play.casting[state.page];
     title(q.title,'Casting '+String(state.page+1).padStart(2,'0')+' / 05');
-    prop('miniature-'+(state.page+1));
+    if(state.page>0)prop('miniature-'+(state.page+1));
     p(q.question);
     const options=E('div',null,'tickets');
     for(const [id,text] of q.options){
