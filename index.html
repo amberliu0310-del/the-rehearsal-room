@@ -211,7 +211,7 @@ const play = {
         [
           "study",
           "Still learning and figuring things out.",
-          "No rush. We can start there."
+          "We can start there."
         ],
         [
           "search",
@@ -220,7 +220,7 @@ const play = {
         ],
         [
           "work",
-          "Settling into a life that feels familiar.",
+          "Getting used to the life I have now.",
           "Let’s start with a day you know well."
         ],
         [
@@ -334,7 +334,7 @@ const play = {
         [
           "future",
           "I'd rather see what happens next.",
-          "All right. We’ll look ahead."
+          "All right. Let’s see what comes next."
         ]
       ]
     }
@@ -374,7 +374,7 @@ const play = {
     "search": {
       "title": "Two Invitations",
       "opening": [
-        "Late at night. Two emails await a reply: an offer from a company you've always wanted to join, and a project that interests you but promises no steady income. Both require a reply by midnight.",
+        "Late at night. Two emails await a reply: an offer from a company you've always wanted to join, and a project that interests you but promises no steady income. Both need to reply by midnight.",
         "The Companion: I think you should choose a more stable future.",
         "You don't reply immediately. They have a point. You just haven't worked out what you need most right now."
       ],
@@ -397,7 +397,7 @@ const play = {
         ]
       ],
       "closing": [
-        "The lights dim. Nobody knows where these emails will take you."
+        "The lights down. Nobody knows where these emails will take you."
       ]
     },
     "work": {
@@ -666,9 +666,9 @@ const play = {
     "undecided": "Can I have a little more time?"
   },
   "archive": [
-    "Behind the curtain is a huge archive. Some scripts have yellowed; others smell of fresh paper. They are numbered, not sorted by age, career or success.",
+    "Behind the curtain is an huge archive. Some scripts have yellowed; others smell of fresh paper. They are numbered, not sorted by age, career or success.",
     "The Performer: Are these scripts from previous performers?",
-    "The Director: Mostly. The performers left them behind."
+    "The Director: They're stories of other performers. You can read whichever one you like."
   ],
   "shared": [
     "You notice the same sentence in the margins of several scripts.",
@@ -692,7 +692,7 @@ const play = {
     "The Performer: Sometimes other people's lives seem more interesting than mine.",
     "The Director: How many pages did you read?",
     "The Performer: About three.",
-    "The Director: Hmm... Most people forget the part about paying the bills.",
+    "The Director: Hmm...Most people forget the part about paying the bills.",
     "The Director says nothing more. You can keep a passage from the book, or just close it."
   ],
   "director": [
@@ -733,7 +733,7 @@ const play = {
       "And? How did it feel?"
     ],
     [
-      "I did not need one.",
+      "I didn't need one.",
       "All right. We can leave it there."
     ],
     [
@@ -806,7 +806,7 @@ const play = {
     "future": "You wonder what tomorrow might look like."
   },
   "fixed": {
-    "hook": "You've been playing a role your whole life. Have you ever read the script?",
+    "hook": "You know exactly when to smile or when to keep quiet. But have you ever actually read the script?",
     "letterStart": "Dear Performer,",
     "letterEnd": "Of course, I may have misunderstood. After all, you answered only five questions, and I've already written you this rather long letter.",
     "signed": "-The Director",
@@ -939,7 +939,7 @@ function cast(s,key,id){
  const value=q.options.some(row=>row[0]===id)?id:null;
  if(Object.hasOwn(s.profile,key)&&s.profile[key]===value)return s;
  return {...initial(),scene:s.scene,page:s.page,history:s.history.filter(x=>['landing','invitation','invitation-open','meeting','casting'].includes(x.scene)),
-  profile:{...s.profile,[key]:value},letterEdit:s.letterEdit,mirrorLine:s.mirrorLine,future:s.future,chapter:s.chapter,author:s.author,archiveNote:s.archiveNote,archiveRead:s.archiveRead,fragment:s.fragment,feeling:s.feeling,finalValue:s.finalValue};
+  profile:{...s.profile,[key]:value},letterEdit:s.letterEdit,mirrorLine:s.mirrorLine,future:s.future,chapter:s.chapter,author:s.author,archiveNote:s.archiveNote,fragment:s.fragment};
 }
 function letter(s){
  const {situation,inclination,expression,priority,desire}=s.profile;
@@ -963,13 +963,14 @@ function record(s,index){
  if(!scene?.actions[index])return s;
  const mask=s.mask||'no mask';
  const entry={sceneId,mask,index,line:s.shareLine&&s.customLine.trim()?s.customLine:play.maskLines[mask][sceneKeys.indexOf(sceneId)],choice:scene.actions[index][0],result:scene.actions[index][1]};
- return {...s,first:s.first||entry,revisions:s.first?[...s.revisions,entry]:[],privateLine:''};
+ return {...s,first:s.first||entry,revisions:s.first?[...s.revisions,entry]:[],customLine:'',shareLine:false,privateLine:'',performanceView:null};
 }
 function counterfactual(s){
  const entry=latest(s);
  if(!entry)return null;
  const used=new Set([s.first,...s.revisions].filter(x=>x.sceneId===entry.sceneId).map(x=>x.index));
- const index=play.scenes[entry.sceneId].actions.findIndex((_,i)=>!used.has(i));
+ const opposite=entry.sceneId==='search'&&entry.index<2?1-entry.index:-1;
+ const index=opposite>=0&&!used.has(opposite)?opposite:play.scenes[entry.sceneId].actions.findIndex((_,i)=>!used.has(i));
  return index<0?null:{index,choice:play.scenes[entry.sceneId].actions[index][0]};
 }
 const maskName=k=>play.masks[maskKeys.indexOf(k)]?.[0]||'No Mask';
@@ -1005,7 +1006,9 @@ function ending(s){
  return ['An Unfinished Script','A portrait of who you are, for now.',s.author,
   'I — The Previous Chapter',play.fixed.previous,...monologue(s),s.privateLine?literary.unspoken:'',s.privateLine,
   'II — Who I Am, For Now',(s.mirrorLine.trim() || (s.letterEdit.trim() && !s.rejected)) ? '' : reflection,!s.rejected&&s.letterEdit.trim()?s.letterEdit:'',!s.letterEdit.trim()&&kept?literary.keptLetter:'',!s.letterEdit.trim()?kept:'',
-  s.mirrorLine,s.fragment?literary.kept:'',s.fragment,s.archiveNote,
+  s.mirrorLine,
+  s.mirror===play.mirrorReplies[4][1]||s.mirror==='The Director does not press you.'?play.fixed.silent:'',
+  s.fragment?literary.kept:'',s.fragment,s.archiveNote,
   'III — The Next Chapter',s.chapter?literary.chapter:literary.unnamed,s.chapter,
   value==='undecided'?'':literary.value+' '+valueNames[value].toLowerCase()+'.',
   'IV — A Letter to My Future Self',s.future,
@@ -1018,10 +1021,32 @@ const nav=document.querySelector('nav');
 let reading=false;
 const progressKey='rehearsal-room-v41-progress';
 let progressMessage='';
+const savedScenes=new Set(['landing','invitation','invitation-open','meeting','casting','firstscript','letter','dress','redress','performance','unperformed','writeLine','archive','story','shared','alternative','between','director','pages','mirror','desk','ending']);
+const savedTextFields=['letterEdit','retainedLine','customLine','privateLine','fragment','archiveNote','mirrorLine','chapter','future','author'];
+function validPerformance(entry){
+ return entry && sceneKeys.includes(entry.sceneId) && maskKeys.includes(entry.mask) &&
+  Number.isInteger(entry.index) && Object.hasOwn(play.scenes[entry.sceneId].actions,entry.index) &&
+  ['line','choice','result'].every(key=>typeof entry[key]==='string');
+}
+function validSnapshot(saved){
+ return saved?.schemaVersion===4 && savedScenes.has(saved.scene) &&
+  Number.isInteger(saved.page) && saved.page>=0 && saved.page<play.casting.length &&
+  saved.profile && typeof saved.profile==='object' && !Array.isArray(saved.profile) &&
+  play.casting.every(({key,options})=>saved.profile[key]==null||options.some(([id])=>id===saved.profile[key])) &&
+  (saved.sceneId==null||sceneKeys.includes(saved.sceneId)) &&
+  (saved.mask==null||maskKeys.includes(saved.mask)) &&
+  (saved.finalValue==null||Object.hasOwn(valueNames,saved.finalValue)) &&
+  savedTextFields.every(key=>typeof saved[key]==='string') &&
+  Array.isArray(saved.archiveRead) && saved.archiveRead.every(id=>play.stories.some(story=>story.id===id)) &&
+  (saved.first===null||validPerformance(saved.first)) &&
+  Array.isArray(saved.revisions) && saved.revisions.every(validPerformance) &&
+  (!['unperformed','writeLine'].includes(saved.scene)||saved.first!==null) &&
+  (saved.scene!=='story'||play.stories.some(story=>story.id===saved.storyId&&Number.isInteger(saved.age)&&Object.hasOwn(story.ages,saved.age)));
+}
 function savedProgress(){
  try {
   const saved=JSON.parse(localStorage.getItem(progressKey));
-  if(saved?.schemaVersion===4&&saved.profile&&Array.isArray(saved.history)&&Array.isArray(saved.revisions))return saved;
+  if(validSnapshot(saved)&&Array.isArray(saved.history)&&saved.history.every(validSnapshot))return saved;
  } catch {}
  return null;
 }
@@ -1058,6 +1083,9 @@ function go(scene,changes={}){
  state={...state,...changes,scene,history:[...history,snapshot]};
  render();
 }
+function restart(){
+ if(confirm('Clear this rehearsal and start again?')){state=initial();render();}
+}
 function update(changes,focus){
  Object.assign(state,changes);
  render(focus);
@@ -1089,7 +1117,7 @@ function render(focus){
    if(previous.scene==='casting') state.profile=original.profile;
    for(const key of ['letterEdit','mirrorLine','chapter','future','author','archiveNote'])state[key]=original[key];
    render();
-  },'quiet'),button('Restart',()=>{if(confirm('Clear this rehearsal and start again?')){state=initial();render();}},'quiet'));
+  },'quiet'),button('Restart',restart,'quiet'));
   if(!['landing','invitation','invitation-open','meeting','casting'].includes(state.scene))nav.append(button('Edit casting',()=>{if(confirm('Changing a casting answer clears dependent scenes. Your writing is kept.'))go('casting',{page:0});},'quiet'));
  }
  nav.append(button('Save Progress',()=>progress('save'),'quiet'));
@@ -1136,7 +1164,7 @@ function render(focus){
     const invitation=E('div',null,'invitation-letter');
     paragraphs(invitation,play.invitation.filter(x=>x!=='Private Invitation'));
     panel.append(invitation);
-    next('Enter the theater','meeting');break;
+    next('Enter the theatre','meeting');break;
    }
    case 'meeting':
     title('Meeting the Director');p(play.meeting);next('Begin Casting Session','casting',{page:0});break;
@@ -1168,17 +1196,19 @@ function render(focus){
    }
    case 'firstscript':
     title('Your First Script');section.dataset.light=additions.inclination[state.profile.inclination]||'amber';p(play.castingEnd);next('Read Your First Script','letter');break;
-   case 'letter':
+   case 'letter':{
     title('To You, As You Are Now.','Act I · A Letter from the Director');p(play.role,play.fixed.letterStart);
     const lines=E('div',null,'letter-lines');
-    for(const text of letter(state)){
+    const drafted=letter(state);
+    if(!drafted.length)p('We can start with a scene. See how it feels.');
+    for(const text of drafted){
      const pick=button(text,()=>update({retainedLine:text,rejected:false},text));
      pick.setAttribute('aria-pressed',text===state.retainedLine);
      pick.setAttribute('aria-label','Keep sentence: '+text);
      lines.append(pick);
     }
     panel.append(lines);
-    p(play.fixed.letterEnd,play.fixed.signed,'FIRST DRAFT · SUBJECT TO CHANGE',play.fixed.roleQuestion);
+    p(drafted.length?play.fixed.letterEnd:'',play.fixed.signed,'FIRST DRAFT · SUBJECT TO CHANGE',play.fixed.roleQuestion);
     menu(play.reactions.map(([label,reply])=>[label,()=>update({reaction:reply,rejected:false},label)]));
     if(state.reaction)p('The Director: '+state.reaction);
 
@@ -1187,6 +1217,7 @@ function render(focus){
     next('Continue to the Dressing Room','dress',{rejected:false});
     next('Reject or skip the letter','dress',{rejected:true});
     break;
+   }
    case 'dress': case 'redress':
     title('The Dressing Room',state.scene==='redress'?'Rehearsal':'Act I');prop('mirror-art');p(play.dressing.slice(0,3));
     menu(play.masks.map(([label,card],i)=>[label+' — '+card,()=>update({mask:maskKeys[i]},label+' — '+card)]));
@@ -1207,7 +1238,7 @@ function render(focus){
     p(play.performance,scene.opening,play.lens[state.profile.priority],additions.expression[state.profile.expression],play.desire[state.profile.desire]);
     p('The Performer: '+(state.shareLine&&state.customLine.trim()?state.customLine:play.maskLines[state.mask||'no mask'][sceneKeys.indexOf(sceneId)]));
     next('Change or remove the mask',state.first?'redress':'dress');
-    menu(scene.actions.map(([label],i)=>[label,()=>{state=record(state,i);go('unperformed');}]));
+    menu(scene.actions.map(([label],i)=>[label,()=>go('unperformed',record(state,i))]));
     break;
    }
    case 'unperformed':
@@ -1219,7 +1250,7 @@ function render(focus){
     menu([
      ['Perform Again',()=>go('redress',{customLine:'',shareLine:false})],
      ['Keep the Line Unspoken',()=>go('archive',{privateLine:possible(state),transition:additions.unspoken})],
-     ['Write Another Line',()=>go('writeLine')],
+     ['Write Another Line',()=>go('writeLine',{customLine:'',shareLine:false})],
      ['Leave the Scene',()=>go('archive',{transition:state.revisions.length?play.fixed.replayed:play.fixed.keep})]
     ]);break;
    case 'writeLine':
@@ -1230,7 +1261,8 @@ function render(focus){
     title('The Archive of Other Lives','Act III · The Other Scripts');p(state.transition,play.archive);
     menu(play.stories.map(story=>[story.id+' · '+story.title,()=>go('story',{storyId:story.id,age:0,behind:false,archiveRead:[...new Set([...state.archiveRead,story.id])]})]));
     if(state.archiveRead.length){
-     next('Compare Shared Lines','shared');
+     if(new Set(state.archiveRead).size>=2)next('Compare Shared Lines','shared');
+     else p('Open two different scripts to compare their shared lines.');
      next('Leave a Note','between');
     }
     next('Continue','alternative');break;
@@ -1262,7 +1294,7 @@ function render(focus){
     const alternative=counterfactual(state);
     if(alternative){
      p(play.alternativeIntro,'Based on: '+(state.revisions.length?'Rehearsal '+state.revisions.length:'First performance'),alternative.choice);
-     if(last.sceneId==='search' && alternative.index<2) p('The other email is opened. They click Send.');
+     if(last.sceneId==='search' && last.index<2 && alternative.index===1-last.index) p('The other email is opened. They click Send.');
      panel.append(E('div',null,'blank-page'));
      p(play.alternativeEnd);
     }else p('The next page is blank.');
@@ -1278,12 +1310,14 @@ function render(focus){
     next('Read Another Script','archive');next('Close the Book','director');break;
    case 'director':
     title("The Director’s Unfinished Script",'Act IV · The Rewrite');p(play.director);next('Turn the page','pages');break;
-   case 'pages':
+   case 'pages':{
     title('The Pages You Cannot Change');p(play.pages);
-    p(play.fixed.letterStart,letter(state),play.fixed.letterEnd);
+    const drafted=letter(state);
+    p(play.fixed.letterStart,drafted.length?drafted:'We can start with a scene. See how it feels.',drafted.length?play.fixed.letterEnd:'');
     if(state.letterEdit.trim())p('Revised letter',state.letterEdit);
     p(performanceLines(state),state.fragment,play.desire[state.profile.desire]);
     next('Return to the mirror','mirror');break;
+   }
    case 'mirror':
     title('The Mirror');prop('mirror-art');p(play.mirror,last?maskName(last.mask):'');
     menu(play.mirrorReplies.map(([label,reply])=>[label,()=>update({mirror:reply},label)]));p(state.mirror,state.mirror===play.mirrorReplies[0][1]||state.mirror===play.mirrorReplies[2][1]||state.mirror==='Then keep it somewhere within reach.'||state.mirror==='Sometimes you have to put on the costume to see whether it fits.'?'The Director: '+literary.mirror:'',play.fixed.silent);
@@ -1307,7 +1341,7 @@ function render(focus){
      ['Save My Script',()=>{const url=URL.createObjectURL(new Blob([ending(state).join('\n\n')],{type:'text/plain;charset=utf-8'}));const link=E('a');link.href=url;link.download='An Unfinished Script.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}],
      ['Print',()=>window.print()],
      ['Copy',async()=>{try{await navigator.clipboard.writeText(ending(state).join('\n\n'));status.textContent='Script copied.';}catch{status.textContent='Clipboard unavailable. Use Save My Script.';}}],
-     ['Rehearse Again',()=>go('redress',{customLine:'',shareLine:false})]
+     ['Rehearse Again',restart]
     ]);
     const recordDetails=E('details',null,'rehearsal-record');
     recordDetails.append(E('summary','Rehearsal Record'));
