@@ -1245,7 +1245,7 @@ function render(focus){
     title('The Unperformed Line','Act II');
     p(last.result,play.scenes[last.sceneId].closing,play.unperformed,play.fixed.again);
     menu([['On Stage',()=>update({performanceView:'stage'},'On Stage')],['Behind the Curtain',()=>update({performanceView:'backstage'},'Behind the Curtain')]]);
-    if(state.performanceView==='stage')p('The Performer: '+last.line);
+    if(state.performanceView!=='backstage')p('The Performer: '+last.line);
     else p(possible(state));
     menu([
      ['Perform Again',()=>go('redress',{customLine:'',shareLine:false})],
