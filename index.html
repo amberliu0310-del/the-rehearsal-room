@@ -225,7 +225,7 @@ const play = {
         ],
         [
           "change",
-          "Reconsidering past choices.",
+          "Thinking about choices I’ve made.",
           "Anything in particular you keep thinking about?"
         ]
       ]
@@ -242,7 +242,7 @@ const play = {
         ],
         [
           "make",
-          "Do something that genuinely interests me.",
+          "Do something I really enjoy.",
           "Something just for you, then."
         ],
         [
@@ -264,12 +264,12 @@ const play = {
       "options": [
         [
           "action",
-          "What I've done and achieved.",
+          "What I've done so far.",
           "Sounds like you’ve been busy."
         ],
         [
           "interest",
-          "My interests, personality and favourite things.",
+          "What I’m like and what I enjoy.",
           "Let’s start with something you love."
         ],
         [
@@ -279,7 +279,7 @@ const play = {
         ],
         [
           "open",
-          "It's difficult to define myself in a few sentences.",
+          "I’m not sure how to sum myself up.",
           "I wouldn’t know where to start either."
         ]
       ]
@@ -296,17 +296,17 @@ const play = {
         ],
         [
           "stability",
-          "Stability and a sense of security.",
+          "A life I can feel secure in.",
           "Having something you can count on matters."
         ],
         [
           "recognition",
-          "Achievement and recognition for my efforts.",
+          "Doing well and having my work recognised.",
           "It’s nice when someone notices the work you’ve done."
         ],
         [
           "meaning",
-          "Inner fulfilment and meaning in life.",
+          "Feeling that what I do matters.",
           "You want it to feel worth your time."
         ]
       ]
@@ -323,7 +323,7 @@ const play = {
         ],
         [
           "words",
-          "Say something I once left unsaid.",
+          "Say something I never got to say.",
           "Maybe we can give you another chance to say it."
         ],
         [
@@ -351,15 +351,15 @@ const play = {
       ],
       "actions": [
         [
-          "Write the most practical direction for now.",
+          "Write down the most practical option.",
           "The teacher takes the form. At least that’s one thing off your list."
         ],
         [
-          "Write what genuinely interests you.",
+          "Write down what you really want to do.",
           "The teacher asks if you’ve thought about the risks."
         ],
         [
-          "Admit that you’re still exploring.",
+          "Say you’re still figuring it out.",
           "The teacher nods. Friday is still the deadline, though."
         ],
         [
@@ -388,7 +388,7 @@ const play = {
           "Message sent. You imagine tomorrow and remember a few unresolved questions."
         ],
         [
-          "Write to both and ask what else might work.",
+          "Email both and ask if there are other options.",
           "You send two more emails. No replies yet."
         ],
         [
@@ -409,7 +409,7 @@ const play = {
       ],
       "actions": [
         [
-          "Share your existing plans.",
+          "Tell them what you’re planning.",
           "They nod and start talking about something else."
         ],
         [
@@ -551,12 +551,12 @@ const play = {
     },
     "inclination": {
       "explore": "You're curious about what might happen next.",
-      "make": "There are things you’d like to do simply because you enjoy them.",
+      "make": "There are things you’d like to do just because you enjoy them.",
       "observe": "You seem to enjoy having time to yourself, without a long list of things to do.",
-      "connect": "Given a free day, you’d probably spend it with someone you care about."
+      "connect": "If you had a day off, you’d probably spend it with someone you care about."
     },
     "expression": {
-      "action": "You tend to introduce yourself by talking about what you’ve done.",
+      "action": "When people ask about you, you usually talk about what you’ve done.",
       "interest": "You like telling people about the things you enjoy.",
       "adapt": "You know how to introduce yourself to different people. Sometimes you do it so well that few people ask what you really want.",
       "open": "You don’t find it easy to describe yourself in a few sentences. That’s understandable."
@@ -571,7 +571,7 @@ const play = {
       "chance": "There are roads in your story that you have not taken. Perhaps you once regretted them, or perhaps you simply put them aside.",
       "words": "There may be something you still wish you’d said.",
       "time": "You’d like a little more time to do things at your own pace.",
-      "future": "You seem more interested in what happens next than in going back."
+      "future": "It sounds like you’d rather see what happens next."
     }
   },
   "invitation": [
@@ -823,7 +823,7 @@ const play = {
 
 // New continuity and interface text for author review.
 const additions = {
- revised:'I can keep both pages.', left:'The Director lets the page remain where it is.',
+ revised:'I can keep both pages.', left:'The Director leaves the page where it is.',
  unspoken:"The Director puts the line aside with the script.",
  written:"The Director makes some room for your own words.",
  expression:{action:"You think about what you’ve already done.",interest:"You think about what you actually enjoy.",adapt:"You look at the person waiting for your answer.",open:"You take a moment before answering."},
@@ -869,7 +869,7 @@ const literary = {
   "study": {
     "opening": "I sat at a classroom desk with a box marked Future Plans.",
     "beats": [
-      "I wrote the practical option. The teacher took my form.",
+      "I wrote down the practical option. The teacher took my form.",
       "I wrote what I was interested in. The teacher asked about the risks.",
       "I said I was still figuring it out. The teacher reminded me about Friday.",
       "I left the box blank and put the form back in my bag."
@@ -878,7 +878,7 @@ const literary = {
   "search": {
     "opening": "I had two emails to answer by midnight.",
     "beats": [
-      "I accepted the stable offer, sent the message and closed my laptop.",
+      "I took the more stable offer, sent the message and closed my laptop.",
       "I chose the new project. I still had a few questions.",
       "I wrote to both of them. I hadn’t heard back yet.",
       "I didn’t answer either email. Time kept passing."
@@ -1212,7 +1212,7 @@ function render(focus){
     menu(play.reactions.map(([label,reply])=>[label,()=>update({reaction:reply,rejected:false},label)]));
     if(state.reaction)p('The Director: '+state.reaction);
 
-    if(state.retainedLine)p('Retained: '+state.retainedLine);
+    if(state.retainedLine)p('Kept: '+state.retainedLine);
     field(panel,'Revise the letter in your own words', 'letterEdit');
     next('Continue to the Dressing Room','dress',{rejected:false});
     next('Reject or skip the letter','dress',{rejected:true});
@@ -1254,7 +1254,7 @@ function render(focus){
      ['Leave the Scene',()=>go('archive',{transition:state.revisions.length?play.fixed.replayed:play.fixed.keep})]
     ]);break;
    case 'writeLine':
-    title('Write Another Line');field(panel,'Another possible line (optional)','customLine');
+    title('Write Another Line');field(panel,'Write another line (optional)','customLine');
     next('Rehearse with this line','redress',{shareLine:true});
     panel.append(button('Keep it unspoken',()=>go('archive',{privateLine:state.customLine,transition:additions.written}),'primary'));break;
    case 'archive':
@@ -1326,7 +1326,7 @@ function render(focus){
     title('The Author’s Desk');p(play.desk,play.fixed.deskEnd);
     panel.append(button('Reconsider My Values',()=>update({choosingValue:true},'Reconsider My Values')));
     if(state.choosingValue)menu(Object.entries(valueNames).map(([id,label])=>[label,()=>update({finalValue:id},label)]));
-    p('The value I want to keep now: '+valueNames[currentValue(state)]);
+    p('What matters to me now: '+valueNames[currentValue(state)]);
     field(panel,'Name My Next Chapter','chapter');
     panel.append(button('Leave It Unnamed',()=>update({chapter:''},'Leave It Unnamed')));
     field(panel,'Write to My Future Self','future');field(panel,'Author (optional)','author');
